@@ -59,7 +59,12 @@ int main() {
         }
       }
       else {
-        program.execute(stmt);
+        try {
+          program.execute(stmt);
+        } catch(...){
+          delete stmt;
+          throw;
+        }
         delete stmt;
       }
 
