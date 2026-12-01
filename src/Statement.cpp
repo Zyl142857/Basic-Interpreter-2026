@@ -16,7 +16,7 @@ static bool parseInteger(std::string &text,int &value){
     } catch(const std::exception&){
         return false;
     }
-    while(pos < text.size() and std::isspace(text[pos])) pos++;
+    while(pos < text.size() and std::isspace(static_cast<unsigned char>(text[pos]))) pos++;
     return pos == text.size();
 }
 
@@ -29,7 +29,7 @@ const std::string& Statement::text() const noexcept { return source_; }
 LetStatement::LetStatement(std::string source,std::string name,Expression* expr) 
 : Statement(std::move(source)),name_(std::move(name)),expr_(expr) {}
 
-LetStatement::~LetStatement(){ delete exp_; }
+LetStatement::~LetStatement(){ delete expr_; }
 
 void LetStatement::execute(VarState& state, Program& program) const {
     state.setValue(name_, expr_->evaluate(state));
@@ -38,7 +38,7 @@ void LetStatement::execute(VarState& state, Program& program) const {
 PrintStatement::PrintStatement(std::string source,Expression* expr)
 : Statement(std::move(source)),expr_(expr) {};
 
-PrintStatement::~PrintStatement(){ delete exp_; }
+PrintStatement::~PrintStatement(){ delete expr_; }
 
 void PrintStatement::execute(VarState& state, Program& program) const {
     std::cout << expr_->evaluate(state) << '\n';
@@ -48,7 +48,7 @@ InputStatement::InputStatement(std::string source,std::string name)
 : Statement(std::move(source)),name_(std::move(name)) {}
 
 void InputStatement::execute(VarState& state, Program& program) const {
-    std::string s;
+    std::string text;
     int value = 0;
     while(true){
         std::cout << " ? ";
@@ -62,7 +62,7 @@ void InputStatement::execute(VarState& state, Program& program) const {
 }
 
 GotoStatement::GotoStatement(std::string source, int target)
-: Statement(std:move(source)), target_(target){}
+: Statement(std::move(source)), target_(target){}
 
 void GotoStatement::execute(VarState& state, Program& program) const {
     program.changePC(target_);
@@ -98,12 +98,12 @@ void IfStatement::execute(VarState& state, Program& program) const {
 }
 
 RemStatement::RemStatement(std::string source)
-: Statement(std::move(source_)) {}
+: Statement(std::move(source)) {}
 
 void RemStatement::execute(VarState& state, Program& program) const {}
 
 EndStatement::EndStatement(std::string source)
-: Statement(std::move(source_)) {}
+: Statement(std::move(source)) {}
 
 void EndStatement::execute(VarState& state, Program& program) const {
     program.programEnd();

@@ -1,5 +1,8 @@
 // TODO: Imply interfaces declared in the Recorder.hpp.
 #include "Recorder.hpp"
+
+#include <iostream>
+
 Recorder::~Recorder() {clear();}
 void Recorder::add(int line, Statement* stmt){
     auto it = lines_.find(line);
@@ -8,7 +11,7 @@ void Recorder::add(int line, Statement* stmt){
         it->second = stmt;
         return;
     }
-    lines_.insert(line,stmt);
+    lines_[line] = stmt;
 }
 
 void Recorder::remove(int line){

@@ -1,6 +1,8 @@
 // TODO: Imply interfaces declared in the Program.hpp.
 #include "Program.hpp"
+
 #include "Statement.hpp"
+#include "utils/Error.hpp"
 
 Program::Program() : programCounter_(0), programEnd_(false) {}
 
@@ -23,7 +25,7 @@ void Program::run(){
         execute(const_cast<Statement*>(stmt));
         if(programEnd_) break;
         if(programCounter_ != current) continue;
-        programCounter_ = recorder.nextLine(current);
+        programCounter_ = recorder_.nextLine(current);
         if(programCounter_ == -1) break;
     }
 
@@ -31,6 +33,11 @@ void Program::run(){
 }
 
 void Program::list() const{recorder_.printLines();}
+
+void Program::clear(){
+    recorder_.clear();
+    vars_.clear();
+}
 
 void Program::execute(Statement* stmt){
     if(stmt == nullptr) return;

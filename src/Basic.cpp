@@ -20,7 +20,7 @@ int main() {
     }
     try {
       // TODO: The main function.
-      TokenStream tokens = tokenize(line);
+      TokenStream tokens = lexer.tokenize(line);
       const Token* first = tokens.peek();
       if(first == nullptr) continue;
 
