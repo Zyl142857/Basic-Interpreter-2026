@@ -9,6 +9,17 @@
 #include "VarState.hpp"
 #include "utils/Error.hpp"
 
+static bool parseInteger(std::string &text,int &value){
+    std::size_t pos = 0;
+    try {
+        value = std::stoi(text,&pos);
+    } catch(const std::exception&){
+        return false;
+    }
+    while(pos < text.size() and std::isspace(text[pos])) pos++;
+    return pos == text.size();
+}
+
 Statement::Statement(std::string source) : source_(std::move(source)) {}
 
 const std::string& Statement::text() const noexcept { return source_; }
@@ -37,7 +48,17 @@ InputStatement::InputStatement(std::string source,std::string name)
 : Statement(std::move(source)),name_(std::move(name)) {}
 
 void InputStatement::execute(VarState& state, Program& program) const {
-    //TODO
+    std::string s;
+    int value = 0;
+    while(true){
+        std::cout << " ? ";
+        if(!std::getline(std::cin,text)) return;
+        if(parseInteger(text,value)){
+            state.setValue(name_,value);
+            return;
+        }
+        std::cout << "INVALID NUMBER" << '\n';
+    }
 }
 
 GotoStatement::GotoStatement(std::string source, int target)
@@ -79,9 +100,7 @@ void IfStatement::execute(VarState& state, Program& program) const {
 RemStatement::RemStatement(std::string source)
 : Statement(std::move(source_)) {}
 
-void RemStatement::execute(VarState& state, Program& program) const {
-
-}
+void RemStatement::execute(VarState& state, Program& program) const {}
 
 EndStatement::EndStatement(std::string source)
 : Statement(std::move(source_)) {}
