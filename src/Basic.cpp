@@ -20,6 +20,49 @@ int main() {
     }
     try {
       // TODO: The main function.
+      TokenStream tokens = tokenize(line);
+      const Token* first = tokens.peek();
+      if(first == nullptr) continue;
+
+      switch(first->type){
+        case TokenType::RUN:
+          program.run();
+          continue;
+        case TokenType::LIST:
+          program.list();
+          continue;
+        case TokenType::CLEAR:
+          program.clear();
+          continue;
+        case TokenType::QUIT:
+          return 0;
+        case TokenType::HELP:
+          continue;
+        default:
+          break;
+      }
+
+      ParsedLine result = parser.parseLine(tokens,line);
+      std::optional<int> lineNumber = result.getLine();
+      Statement* stmt = result.fetchStatement();
+
+      if(lineNumber.has_value()){
+        if(*lineNumber <= 0){
+          delete stmt;
+          throw BasicError("LINE NUMBER ERROR");
+        }
+        if(stmt == nullptr){
+          program.removeStmt(*lineNumber);
+        }
+        else{
+          program.addStmt(*lineNumber,stmt);
+        }
+      }
+      else {
+        program.execute(stmt);
+        delete stmt;
+      }
+
     } catch (const BasicError& e) {
       std::cout << e.message() << "\n";
     }
